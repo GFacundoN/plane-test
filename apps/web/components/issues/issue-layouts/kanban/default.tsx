@@ -23,6 +23,7 @@ import { ContentWrapper } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
 // components
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
+import { SortableColumn, useColumnOrder } from "@/components/tienda-negocio/column-order";
 import { KanbanColumnLoader } from "@/components/ui/loader/layouts/kanban-layout-loader";
 // hooks
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -115,12 +116,19 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
 
   const { getIsWorkflowWorkItemCreationDisabled } = useWorkFlowFDragNDrop(group_by, sub_group_by);
 
-  const list = getGroupByColumns({
-    groupBy: group_by as GroupByColumnTypes,
-    includeNone: true,
-    isWorkspaceLevel: isWorkspaceLevel(storeType),
-    isEpic: isEpic,
-  });
+  const {
+    columns: list,
+    move: moveColumn,
+    scope: columnScope,
+  } = useColumnOrder(
+    getGroupByColumns({
+      groupBy: group_by as GroupByColumnTypes,
+      includeNone: true,
+      isWorkspaceLevel: isWorkspaceLevel(storeType),
+      isEpic: isEpic,
+    }),
+    group_by
+  );
 
   if (!list) return null;
 
@@ -215,19 +223,31 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
             );
 
           return (
-            <div
+            <SortableColumn
               key={subList.id}
+              columnId={subList.id}
+              scope={columnScope}
+              // en el tablero simple las columnas se arrastran del encabezado; con filas (swimlanes) solo se respeta el orden
+              enabled={sub_group_by === null}
+              onMove={moveColumn}
               className={cn("group relative flex flex-shrink-0 flex-col", {
                 "w-[336px]": groupByVisibilityToggle.showIssues,
                 "rounded-lg bg-layer-1 p-2": sub_group_by === null,
                 "bg-layer-1 px-2 pt-1 pb-2": !!sub_group_by,
                 "rounded-b-lg": !!sub_group_by && isLastSubGroup,
               })}
+              header={(handleRef) =>
+                sub_group_by === null && (
+                  <div
+                    ref={handleRef}
+                    title="Arrastrá para mover la columna"
+                    className="sticky top-0 z-[2] w-full flex-shrink-0 cursor-grab bg-layer-1 px-1 py-1.5 active:cursor-grabbing"
+                  >
+                    {groupHeaderCard}
+                  </div>
+                )
+              }
             >
-              {sub_group_by === null && (
-                <div className="sticky top-0 z-[2] w-full flex-shrink-0 bg-layer-1 px-1 py-1.5">{groupHeaderCard}</div>
-              )}
-
               {groupByVisibilityToggle.showIssues && (
                 <RenderIfVisible
                   verticalOffset={100}
@@ -271,7 +291,7 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
                   />
                 </RenderIfVisible>
               )}
-            </div>
+            </SortableColumn>
           );
         })}
     </ContentWrapper>

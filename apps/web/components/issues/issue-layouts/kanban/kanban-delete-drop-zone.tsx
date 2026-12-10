@@ -33,6 +33,7 @@ export const KanbanDeleteDropZone = observer(function KanbanDeleteDropZone({ onR
     return combine(
       dropTargetForElements({
         element,
+        canDrop: ({ source }) => source.data.type === "ISSUE",
         getData: () => ({ columnId: "issue-trash-box", groupId: "issue-trash-box", type: "DELETE" }),
         onDragEnter: () => setIsDragOverDelete(true),
         onDragLeave: () => setIsDragOverDelete(false),

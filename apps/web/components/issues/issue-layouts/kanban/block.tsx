@@ -300,7 +300,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
       }),
       dropTargetForElements({
         element,
-        canDrop: ({ source }) => source?.data?.id !== issue?.id && canDropOverIssue,
+        canDrop: ({ source }) => source?.data?.type === "ISSUE" && source?.data?.id !== issue?.id && canDropOverIssue,
         getData: () => ({ id: issue?.id, type: "ISSUE" }),
         onDragEnter: () => {
           setIsDraggingOverBlock(true);

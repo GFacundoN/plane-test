@@ -28,6 +28,7 @@ import { useWorkFlowFDragNDrop } from "@/components/workflow";
 // local imports
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { GroupDropLocation } from "../utils";
+import { useColumnOrder } from "@/components/tienda-negocio/column-order";
 import { getGroupByColumns, isWorkspaceLevel } from "../utils";
 import {
   KANBAN_SWIMLANE_COLLAPSED_COLUMN_WIDTH,
@@ -387,12 +388,16 @@ export const KanBanSwimLanes = observer(function KanBanSwimLanes(props: IKanBanS
   // store hooks
   const storeType = useIssueStoreType();
   // derived values
-  const groupByList = getGroupByColumns({
-    groupBy: group_by as GroupByColumnTypes,
-    includeNone: true,
-    isWorkspaceLevel: isWorkspaceLevel(storeType),
-    isEpic: isEpic,
-  });
+  // el mismo orden de columnas que eligió la persona en el tablero simple
+  const { columns: groupByList } = useColumnOrder(
+    getGroupByColumns({
+      groupBy: group_by as GroupByColumnTypes,
+      includeNone: true,
+      isWorkspaceLevel: isWorkspaceLevel(storeType),
+      isEpic: isEpic,
+    }),
+    group_by
+  );
   const subGroupByList = getGroupByColumns({
     groupBy: sub_group_by as GroupByColumnTypes,
     includeNone: true,

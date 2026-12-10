@@ -45,6 +45,7 @@ import { useIssuesStore } from "@/hooks/use-issue-layout-store";
 import { GroupDragOverlay } from "../group-drag-overlay";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { KanbanQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
+import { COLUMN_DRAG_TYPE } from "@/components/tienda-negocio/column-order";
 import { KanbanIssueBlocksList } from "./blocks-list";
 
 interface IKanbanGroup {
@@ -135,6 +136,8 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     return combine(
       dropTargetForElements({
         element,
+        // una columna que se está moviendo no es una tarjeta: no cae acá
+        canDrop: ({ source }) => source.data.type !== COLUMN_DRAG_TYPE,
         getData: () => ({ groupId, subGroupId: sub_group_id, columnId: `${groupId}__${sub_group_id}`, type: "COLUMN" }),
         onDragEnter: (payload) => {
           const source = getSourceFromDropPayload(payload);
